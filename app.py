@@ -32,7 +32,7 @@ def _secret(key, default=""):
 GROQ_API_KEY = _secret("GROQ_API_KEY")
 SUPABASE_URL = _secret("SUPABASE_URL")
 SUPABASE_KEY = _secret("SUPABASE_KEY")
-MODEL = "llama-3.1-8b-instant"
+MODEL = "openai/gpt-oss-20b"
 
 def _render_html(html):
     if hasattr(st, "html"):
