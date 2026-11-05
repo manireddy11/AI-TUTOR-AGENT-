@@ -85,6 +85,10 @@ _render_html("""
   --success-bg: #f0fdf4;
   --warning: #d97706;
   --warning-bg: #fffbeb;
+  --chat-input-bg: #1e293b;
+  --chat-input-border: #334155;
+  --chat-input-text: #ffffff;
+  --chat-input-placeholder: #cbd5e1;
   --shadow-sm: 0 1px 2px rgba(0,0,0,0.02);
   --shadow: 0 4px 12px rgba(0,0,0,0.03);
   --shadow-lg: 0 20px 30px -12px rgba(0,0,0,0.08);
@@ -394,39 +398,62 @@ hr { border-color: var(--border) !important; margin: 1rem 0; }
   border-top: 1px solid var(--border) !important;
   box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.03) !important;
 }
-[data-testid="stChatInput"] {
-  background: var(--bg-offset) !important;
-  border: 1px solid var(--border2) !important;
+[data-testid="stChatInput"],
+[data-testid="stChatInputContainer"],
+.stChatInput {
+  background: var(--chat-input-bg) !important;
+  border: 1px solid var(--chat-input-border) !important;
   border-radius: 20px !important;
   box-shadow: var(--shadow-sm) !important;
 }
 [data-testid="stChatInput"]:focus-within {
   border-color: var(--primary) !important;
-  box-shadow: 0 0 0 3px var(--primary-light) !important;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.3) !important;
 }
 [data-testid="stChatInput"] > div,
-[data-testid="stChatInput"] > div > div {
+[data-testid="stChatInput"] > div > div,
+[data-testid="stChatInputContainer"] {
   background: transparent !important;
   border: none !important;
 }
-[data-testid="stChatInput"] textarea {
+[data-testid="stChatInput"] textarea,
+[data-testid="stChatInput"] input,
+[data-testid="stChatInputTextArea"],
+.stChatInput textarea {
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
-  color: var(--text) !important;
-  -webkit-text-fill-color: var(--text) !important;
+  color: var(--chat-input-text) !important;
+  -webkit-text-fill-color: var(--chat-input-text) !important;
+  caret-color: var(--chat-input-text) !important;
   opacity: 1 !important;
 }
-[data-testid="stChatInput"] textarea::placeholder {
-  color: var(--text-muted) !important;
-  -webkit-text-fill-color: var(--text-muted) !important;
-  opacity: 0.8 !important;
+[data-testid="stChatInput"] textarea:focus,
+[data-testid="stChatInput"] input:focus,
+[data-testid="stChatInputTextArea"]:focus,
+.stChatInput textarea:focus {
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+[data-testid="stChatInput"] textarea::placeholder,
+[data-testid="stChatInput"] input::placeholder,
+[data-testid="stChatInputTextArea"]::placeholder,
+.stChatInput textarea::placeholder {
+  color: var(--chat-input-placeholder) !important;
+  -webkit-text-fill-color: var(--chat-input-placeholder) !important;
+  opacity: 1 !important;
 }
 [data-testid="stChatInput"] button,
 [data-testid="stChatInputSubmitButton"] {
-  background: transparent !important;
-  color: var(--primary) !important;
-  -webkit-text-fill-color: var(--primary) !important;
+  background: var(--primary) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border-radius: 50% !important;
+}
+[data-testid="stChatInput"] button:hover,
+[data-testid="stChatInputSubmitButton"]:hover {
+  background: var(--primary-dark) !important;
 }
 </style>
 """)
