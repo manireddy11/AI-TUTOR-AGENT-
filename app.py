@@ -1,6 +1,6 @@
 """
 TEACHER.AI – Production v5.0
-Backend: Groq (Llama 3.1 8B Instant)  |  DB: Supabase  |  Theme: Stanford White + Red
+Backend: Groq (openai/gpt-oss-20b)  |  DB: Supabase  |  Theme: Stanford White + Red
 Fixes: Dashboard transparency, metric colors, all 10 production bugs patched.
 Courses: New 2026 curriculum (8 courses).  Code tab removed, sign‑out in sidebar,
         no emoji icons in course titles, renamed to TEACHER.AI.
@@ -40,6 +40,29 @@ def _render_html(html):
     else:
         st.markdown(html, unsafe_allow_html=True)
 
+def _normalize_math(text):
+    """Convert LaTeX \\(...\\) / \\[...\\] delimiters to Streamlit's $...$ / $$...$$."""
+    if not text:
+        return text
+    text = str(text)
+    # LLMs sometimes double-escape the delimiters; collapse those first.
+    text = text.replace(r"\\(", r"\(").replace(r"\\)", r"\)")
+    text = text.replace(r"\\[", r"\[").replace(r"\\]", r"\]")
+    # Display math before inline math so \[...\] is not partially consumed.
+    text = re.sub(
+        r"\\\[(.+?)\\\]",
+        lambda m: f"$$\n{m.group(1).strip()}\n$$",
+        text,
+        flags=re.DOTALL,
+    )
+    text = re.sub(
+        r"\\\((.+?)\\\)",
+        lambda m: f"${m.group(1).strip()}$",
+        text,
+        flags=re.DOTALL,
+    )
+    return text
+
 # ─── GLOBAL CSS ───────────────────────────────────────────────────────
 _render_html("""
 <style>
@@ -76,7 +99,12 @@ html, body, [class*="css"] {
   font-family: 'Inter', system-ui, -apple-system, sans-serif !important;
 }
 .stApp { background: var(--bg) !important; }
-.block-container { max-width: 1440px !important; padding: 1rem 2rem 2rem !important; }
+/* Keep the fixed chat input from covering the last line of lesson content. */
+.block-container {
+  max-width: 1440px !important;
+  padding: 1rem 2rem !important;
+  padding-bottom: 8rem !important;
+}
 
 [data-testid="stSidebar"] {
   background: var(--bg) !important;
@@ -165,6 +193,58 @@ html, body, [class*="css"] {
 .stMarkdown h3,
 .stMarkdown h4 {
   color: var(--text) !important;
+}
+
+/* ── MARKDOWN TABLES ──
+   Streamlit table cells inherit the active theme's text colour. This app
+   paints a white page independently of that theme, so in a dark theme the
+   cells can inherit near-white text and disappear. Pin every cell to the
+   app foreground token, reset opacity/filters, and provide table chrome. */
+[data-testid="stMarkdownContainer"] table {
+  width: 100% !important;
+  border-collapse: collapse !important;
+  margin: 1rem 0 1.25rem !important;
+  color: var(--text) !important;
+  opacity: 1 !important;
+}
+[data-testid="stMarkdownContainer"] table th,
+[data-testid="stMarkdownContainer"] table td,
+[data-testid="stMarkdownContainer"] table th p,
+[data-testid="stMarkdownContainer"] table td p,
+[data-testid="stMarkdownContainer"] table th strong,
+[data-testid="stMarkdownContainer"] table td strong,
+[data-testid="stMarkdownContainer"] table th em,
+[data-testid="stMarkdownContainer"] table td em,
+[data-testid="stMarkdownContainer"] table th span,
+[data-testid="stMarkdownContainer"] table td span {
+  color: var(--text) !important;
+  -webkit-text-fill-color: var(--text) !important;
+  opacity: 1 !important;
+  filter: none !important;
+}
+[data-testid="stMarkdownContainer"] table th,
+[data-testid="stMarkdownContainer"] table td {
+  border: 1px solid var(--border2) !important;
+  padding: 0.6rem 0.8rem !important;
+  text-align: left !important;
+  vertical-align: top !important;
+  line-height: 1.5 !important;
+}
+[data-testid="stMarkdownContainer"] table th {
+  background: var(--bg-offset) !important;
+  font-weight: 600 !important;
+}
+[data-testid="stMarkdownContainer"] table tbody tr:nth-child(even) td {
+  background: var(--bg-offset) !important;
+}
+[data-testid="stMarkdownContainer"] table th code,
+[data-testid="stMarkdownContainer"] table td code {
+  color: var(--text) !important;
+  -webkit-text-fill-color: var(--text) !important;
+  background: var(--border) !important;
+  border-radius: 6px !important;
+  padding: 1px 5px !important;
+  opacity: 1 !important;
 }
 
 /* ── AUTH CARD ── */
@@ -299,8 +379,54 @@ hr { border-color: var(--border) !important; margin: 1rem 0; }
   box-shadow: var(--shadow);
 }
 .teacher-bar [data-testid="stChatInput"] textarea {
-  background: white !important;
+  background: var(--bg-offset) !important;
   -webkit-text-fill-color: var(--text) !important;
+}
+
+/* ── FIXED CHAT INPUT / BOTTOM BAR ── */
+[data-testid="stBottom"],
+[data-testid="stBottom"] > div,
+[data-testid="stBottomBlockContainer"] {
+  background: var(--bg) !important;
+  border-color: var(--border) !important;
+}
+[data-testid="stBottom"] {
+  border-top: 1px solid var(--border) !important;
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.03) !important;
+}
+[data-testid="stChatInput"] {
+  background: var(--bg-offset) !important;
+  border: 1px solid var(--border2) !important;
+  border-radius: 20px !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+[data-testid="stChatInput"]:focus-within {
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 0 3px var(--primary-light) !important;
+}
+[data-testid="stChatInput"] > div,
+[data-testid="stChatInput"] > div > div {
+  background: transparent !important;
+  border: none !important;
+}
+[data-testid="stChatInput"] textarea {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: var(--text) !important;
+  -webkit-text-fill-color: var(--text) !important;
+  opacity: 1 !important;
+}
+[data-testid="stChatInput"] textarea::placeholder {
+  color: var(--text-muted) !important;
+  -webkit-text-fill-color: var(--text-muted) !important;
+  opacity: 0.8 !important;
+}
+[data-testid="stChatInput"] button,
+[data-testid="stChatInputSubmitButton"] {
+  background: transparent !important;
+  color: var(--primary) !important;
+  -webkit-text-fill-color: var(--primary) !important;
 }
 </style>
 """)
@@ -1151,7 +1277,7 @@ def render_lesson(course, module, topic):
         st.session_state.active_module_idx,
         st.session_state.active_topic_idx
     )
-    st.markdown(content or "*Loading lesson...*")
+    st.markdown(_normalize_math(content or "*Loading lesson...*"))
     c1, c2 = st.columns(2)
     with c1:
         if st.button("✅ Mark as Completed", use_container_width=True, type="primary"):
@@ -1191,7 +1317,7 @@ def render_quiz(course, module, topic):
         opts = q.get("options", {})
         if not opts: continue
         user_choice = st.radio(
-            f"**{i+1}. {q.get('question', '')}**",
+            _normalize_math(f"**{i+1}. {q.get('question', '')}**"),
             list(opts.keys()),
             format_func=lambda x, o=opts: f"{x}: {o[x]}",
             key=f"mcq_{i}", index=None
@@ -1226,10 +1352,10 @@ def render_quiz(course, module, topic):
         st.success(f"Your score: {r['score']}%")
         for res in r["results"]:
             icon = "✅" if res["is_correct"] else "❌"
-            st.markdown(f"{icon} **{res['question']}**")
+            st.markdown(_normalize_math(f"{icon} **{res['question']}**"))
             st.caption(f"Your: {res['selected']} | Correct: {res['correct']}")
             if res["explanation"]:
-                st.caption(f"💡 {res['explanation']}")
+                st.caption(_normalize_math(f"💡 {res['explanation']}"))
         if st.button("Next Topic →", use_container_width=True):
             _advance_topic()
             st.rerun()
@@ -1446,7 +1572,7 @@ def render_personal_teacher_bar():
         with st.expander("Conversation history", expanded=False):
             for msg in st.session_state.guide_messages[-6:]:
                 with st.chat_message(msg["role"]):
-                    st.markdown(msg["content"])
+                    st.markdown(_normalize_math(msg["content"]))
 
     query = st.chat_input("Ask your Personal Teacher…", key="personal_teacher_input")
     if query:
@@ -1454,7 +1580,7 @@ def render_personal_teacher_bar():
         db_save_guide_message(uid, "user", query)
 
         with st.chat_message("user"):
-            st.markdown(query)
+            st.markdown(_normalize_math(query))
 
         with st.chat_message("assistant"):
             system_prompt = (
