@@ -55,7 +55,7 @@ erDiagram
     users ||--o{ chat_history : has
     users ||--o{ mcq_attempts : makes
     users ||--o{ code_attempts : submits
-    users ||--o{ personal_guide : uses
+    users ||--o{ personal_guide : uses 
 
 ![Dashboard](https://github.com/manireddy11/AI-TUTOR-AGENT-/raw/1d700479dba43e16d86b06b18aa69916574f79b0/assets/Screenshot%202026-05-03%20162755.png)
 
@@ -64,7 +64,7 @@ erDiagram
 ![Mermaid Diagram](https://github.com/manireddy11/AI-TUTOR-AGENT-/raw/1d700479dba43e16d86b06b18aa69916574f79b0/assets/deepseek_mermaid_20260503_2aeaa9.png)
 
 
-## 🧰 Tech Stack
+## 🧰 TechStack
 
 | Layer          | Technology                                                                 |
 |----------------|-----------------------------------------------------------------------------|
